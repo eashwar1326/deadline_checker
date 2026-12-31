@@ -8,8 +8,9 @@ from pathlib import Path
 from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, session, url_for
 
+from calendar_file import SINGAPORE, make_calendar
 from outline_reader import OutlineError, load_example, read_outline
-from review_form import build_mod, rows_from_form, rows_from_result
+from review_form import build_mod, rows_from_form, rows_from_result, total_weight
 from weeks import get_teaching_week
 
 # Read secret keys from the .env file, if there is one.
@@ -52,6 +53,16 @@ def all_mods(data):
     return list(mods.values())
 
 
+def find_chosen(mods):
+    """Return the codes of the ticked mods.
+
+    /?mods=XX1001&mods=XX1003 gives ["XX1001", "XX1003"].
+    """
+    ticked = request.args.getlist("mods")
+    # Only keep codes that are really in our data.
+    return [mod["code"] for mod in mods if mod["code"] in ticked]
+
+
 def pick_colours(mods):
     """Give each mod a colour number from 1 to 8. Any extra mods share 0."""
     colours = {}
@@ -70,6 +81,31 @@ def fits_in_cookie(added):
     """Check that the added mods are small enough for the browser to keep."""
     serializer = app.session_interface.get_signing_serializer(app)
     return len(serializer.dumps({"added": added})) <= MAX_COOKIE
+
+
+def singapore_now():
+    """Return the time in Singapore, even if the server is elsewhere."""
+    return datetime.now(SINGAPORE).replace(tzinfo=None)
+
+
+def find_next(weeks, outside, now):
+    """Return the next 3 deadlines, each with how long is left."""
+    deadlines = list(outside)
+    for week in weeks.values():
+        deadlines += week["deadlines"]
+
+    coming = [deadline for deadline in deadlines if deadline["due"] >= now]
+    coming.sort(key=lambda deadline: deadline["due"])
+
+    for deadline in coming[:3]:
+        days = (deadline["due"].date() - now.date()).days
+        if days == 0:
+            deadline["left"] = "Today"
+        elif days == 1:
+            deadline["left"] = "Tomorrow"
+        else:
+            deadline["left"] = f"In {days} days"
+    return coming[:3]
 
 
 def group_deadlines(data, chosen):
@@ -136,24 +172,41 @@ def index():
     data = load_data()
     data["mods"] = all_mods(data)
 
-    # /?mods=XX1001&mods=XX1003 gives ["XX1001", "XX1003"].
-    ticked = request.args.getlist("mods")
-
-    # Only keep codes that are really in our data.
-    chosen = [mod["code"] for mod in data["mods"] if mod["code"] in ticked]
-
+    chosen = find_chosen(data["mods"])
     weeks, undated, outside = group_deadlines(data, chosen)
+
+    now = singapore_now()
+    this_week = get_teaching_week(
+        now.date(),
+        date.fromisoformat(data["calendar"]["week_1_monday"]),
+        date.fromisoformat(data["calendar"]["recess_monday"]),
+    )
     return render_template(
         "index.html",
         mods=data["mods"],
         chosen=chosen,
         colours=pick_colours(data["mods"]),
         busiest=find_busiest(weeks),
+        next_up=find_next(weeks, outside, now),
+        this_week=this_week,
         weeks=weeks,
         undated=undated,
         outside=outside,
         has_added=bool(session.get("added")),
     )
+
+
+@app.route("/calendar.ics")
+def calendar_download():
+    """Download the ticked mods' deadlines as a calendar file."""
+    mods = all_mods(load_data())
+    chosen = find_chosen(mods)
+    text = make_calendar([mod for mod in mods if mod["code"] in chosen])
+    headers = {
+        "Content-Type": "text/calendar; charset=utf-8",
+        "Content-Disposition": "attachment; filename=deadlines.ics",
+    }
+    return text, 200, headers
 
 
 @app.route("/upload", methods=["GET", "POST"])
@@ -187,11 +240,13 @@ def upload():
                 offer_example=True,
             )
 
+    rows = rows_from_result(result)
     return render_template(
         "review.html",
         code=result["code"],
         title=result["title"],
-        rows=rows_from_result(result) + [BLANK_ROW],
+        rows=rows + [BLANK_ROW],
+        total=total_weight(rows),
         is_example=is_example,
     )
 
@@ -215,6 +270,7 @@ def add_mod():
             code=code,
             title=title,
             rows=rows,
+            total=total_weight(rows),
             errors=errors,
             is_example="is_example" in request.form,
         )

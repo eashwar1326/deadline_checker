@@ -27,6 +27,17 @@ def rows_from_form(form):
     return [dict(zip(FIELDS, values)) for values in zip(*columns)]
 
 
+def total_weight(rows):
+    """Add up the weights, skipping empty boxes and anything not a number."""
+    total = 0
+    for row in rows:
+        try:
+            total += float(row["weight"])
+        except ValueError:
+            continue
+    return round(total, 2)
+
+
 def build_mod(code, title, rows):
     """Check what the student typed. Return (mod, errors)."""
     code = code.strip().upper()

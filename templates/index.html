@@ -68,6 +68,28 @@
 {% else %}
 
 <section class="card">
+  <h2>Next up</h2>
+  {% if next_up %}
+  <div class="next">
+    {% for deadline in next_up %}
+    <div>
+      <strong class="left">{{ deadline.left }}</strong>
+      <strong>{{ deadline.name }}</strong>
+      <small><span class="dot colour-{{ colours[deadline.code] }}"></span>{{ deadline.code }}{% if deadline.weight is not none %}, {{ deadline.weight }}%{% endif %}</small>
+      <small>{{ deadline.due.strftime("%a") }} {{ deadline.due.day }} {{ deadline.due.strftime("%b, %I:%M %p").replace(", 0", ", ") }}</small>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">No more dated deadlines.</p>
+  {% endif %}
+  <div class="actions">
+    <a class="button" href="{{ url_for('calendar_download', mods=chosen) }}">Add to my calendar</a>
+    <small>Downloads a file for Google, Apple or Outlook calendar.{% if undated %} Items with no exact date aren't included.{% endif %}</small>
+  </div>
+</section>
+
+<section class="card">
   <h2>Your semester at a glance</h2>
   {% if busiest %}
   <p>Your busiest week is <a href="#week-{{ busiest }}"><strong>{{ week_name(busiest) }}</strong></a>,
@@ -85,7 +107,7 @@
         <i class="colour-{{ colours[deadline.code] }}" style="height: {{ deadline.weight / weeks[busiest].total * 100 }}%"></i>
         {% endfor %}
       </span>
-      <span class="week-number">{% if week == "recess" %}<abbr title="Recess">R</abbr>{% else %}{{ week }}{% endif %}</span>
+      <span class="week-number {% if week == this_week %}now{% endif %}">{% if week == "recess" %}<abbr title="Recess">R</abbr>{% else %}{{ week }}{% endif %}</span>
     </a>
     {% endfor %}
   </div>
@@ -101,7 +123,8 @@
     <h2>{{ week_name(week) }}</h2>
     <small>{{ info.monday.day }} {{ info.monday.strftime("%b") }} to {{ info.sunday.day }} {{ info.sunday.strftime("%b") }}</small>
     <span class="total">{{ info.total }}% due</span>
-    {% if week == busiest %}<span class="busiest">Busiest week</span>{% endif %}
+    {% if week == this_week %}<span class="tag now">This week</span>{% endif %}
+    {% if week == busiest %}<span class="tag">Busiest week</span>{% endif %}
   </div>
   {% if info.deadlines %}
   {{ show_deadlines(info.deadlines) }}

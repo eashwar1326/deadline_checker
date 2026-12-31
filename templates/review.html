@@ -13,6 +13,12 @@
 <p class="notice">AI read this outline and can make mistakes. Check every date and weight.</p>
 {% endif %}
 
+{% if total == 100 %}
+<p class="good">The weights add up to 100%.</p>
+{% else %}
+<p class="notice"><strong>The weights add up to {{ "%g"|format(total) }}%, not 100%.</strong> Check if something is missing or counted twice.</p>
+{% endif %}
+
 {% for error in errors %}<p class="error">{{ error }}</p>{% endfor %}
 
 <form method="post" action="{{ url_for('add_mod') }}">

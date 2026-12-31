@@ -96,13 +96,15 @@ a {
 
 /* ---------- Buttons and boxes to type in ---------- */
 
-button {
+button,
+.button {
   padding: 11px 20px;
   border: 2px solid var(--ink);
   border-radius: 10px;
   font: inherit;
   font-weight: 600;
   color: white;
+  text-decoration: none;
   background: var(--ink);
   cursor: pointer;
 }
@@ -144,6 +146,7 @@ textarea:focus-visible {
 }
 
 .notice,
+.good,
 .error {
   padding: 12px 16px;
   border-radius: 10px;
@@ -151,6 +154,10 @@ textarea:focus-visible {
 
 .notice {
   background: #ffe8a3;
+}
+
+.good {
+  background: #d8f3e3;
 }
 
 .error {
@@ -196,6 +203,36 @@ textarea:focus-visible {
 
 .mods small {
   display: block;
+}
+
+/* ---------- Next up ---------- */
+
+.next {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.next > div {
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.next strong,
+.next small {
+  display: block;
+  font-weight: 600;
+}
+
+.next small {
+  font-weight: 400;
+}
+
+.next .left {
+  font-size: 21px;
+  font-weight: 800;
 }
 
 /* ---------- Semester chart ---------- */
@@ -287,7 +324,7 @@ textarea:focus-visible {
   font-weight: 600;
 }
 
-.busiest {
+.tag {
   display: inline-block;
   margin-top: 6px;
   padding: 2px 10px;
@@ -295,6 +332,17 @@ textarea:focus-visible {
   font-size: 13px;
   font-weight: 600;
   background: #ffe8a3;
+}
+
+/* Marks the current week, in its title and under the chart. */
+.now {
+  font-weight: 600;
+  color: white;
+  background: var(--ink);
+}
+
+.week-number.now {
+  border-radius: 0 0 6px 6px;
 }
 
 /* Weeks with nothing due shrink to one line. */

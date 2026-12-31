@@ -1,4 +1,5 @@
 flask
 groq
+icalendar
 pytest
 python-dotenv

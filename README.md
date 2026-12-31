@@ -15,10 +15,12 @@ In our sample data, **Week 9 has a deadline from all three mods**: an essay wort
 ## What it does
 
 - **Pick your mods** and see only their deadlines. Your choices are in the page address, so you can bookmark them.
+- **See what's next**, with how many days are left.
+- **Add every dated deadline to your calendar** with one downloaded file.
 - **Spot busy weeks at a glance** with a chart of the whole semester, coloured by mod.
 - **See each teaching week**, from Week 1 to 13 with recess in between, and the total weight due.
 - **Never guesses a date.** Anything without an exact date goes in its own "No exact date yet" section.
-- **Add a mod from its outline.** Paste the text and AI finds the deadlines, even from wording like "Sunday of Week 3". You check them and fix any mistakes before they are added.
+- **Add a mod from its outline.** Paste the text and AI finds the deadlines, even from wording like "Sunday of Week 3". You check them and fix any mistakes before they are added, and it warns you if the weights don't add up to 100%.
 
 ![The review page, where each deadline can be corrected before it is added.](screenshots/review.jpg)
 
@@ -28,6 +30,7 @@ In our sample data, **Week 9 has a deadline from all three mods**: an essay wort
 |---|---|
 | Deadlines by week, with totals | Working |
 | Mod picker | Working |
+| Next deadlines and calendar file | Working |
 | AI that reads a pasted outline, with a review page | Working, needs a Groq API key |
 | Telegram bot | Planned |
 
@@ -97,6 +100,7 @@ For a pasted outline, `outline_reader.py` sends the text and the semester calend
 | `app.py` | The Flask app and its pages |
 | `weeks.py` | Works out the teaching week for a date |
 | `outline_reader.py` | Turns an outline into deadlines using AI |
+| `calendar_file.py` | Makes the calendar file |
 | `review_form.py` | Checks what is typed on the review page |
 | `templates/`, `static/` | The pages and their styling |
 | `Sample/` | Made-up outlines and data |
