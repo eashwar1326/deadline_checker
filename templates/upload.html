@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add a mod</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Add a mod</h1>
+    <span class="sample-label">Sample data</span>
+  </header>
+
+  <main>
+    <p><a href="{{ url_for('index') }}">Back to deadlines</a></p>
+
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    <form method="post">
+      <label for="outline">Paste the course outline</label>
+      <textarea id="outline" name="outline" rows="14" maxlength="{{ max_length }}" required>{{ outline }}</textarea>
+      <button type="submit">Find deadlines</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check the deadlines</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Check the deadlines</h1>
+    <span class="sample-label">Sample data</span>
+  </header>
+
+  <main>
+    <p><a href="{{ url_for('upload') }}">Paste a different outline</a></p>
+
+    {% if is_example %}
+    <p class="notice">This is a saved example, not a reading of the outline you pasted. The AI isn't connected yet.</p>
+    {% endif %}
+
+    {% for error in errors %}<p class="error">{{ error }}</p>{% endfor %}
+
+    <p>Compare these with your outline and fix anything wrong. To remove an item, clear its name.</p>
+
+    <form method="post" action="{{ url_for('add_mod') }}">
+      {# Remembers the "saved example" message if the form has mistakes. #}
+      {% if is_example %}<input type="hidden" name="is_example" value="yes">{% endif %}
+
+      <section class="row">
+        <label>Mod code <input name="code" value="{{ code }}" maxlength="12" required></label>
+        <label class="wide">Title <input name="title" value="{{ title }}" maxlength="80"></label>
+      </section>
+
+      {% for row in rows %}
+      <section class="row">
+        <label>Name <input name="name" value="{{ row.name }}" maxlength="80"></label>
+        <label>Weight (%) <input name="weight" value="{{ row.weight }}" inputmode="decimal"></label>
+        <label>Due <input type="datetime-local" name="due" value="{{ row.due }}"></label>
+        <label class="wide">Note <input name="note" value="{{ row.note }}" maxlength="120"></label>
+      </section>
+      {% endfor %}
+
+      <p class="empty">The last row is blank in case something was missed. Leave the weight empty if it's part of another item, and the due date empty if there's no exact date.</p>
+      <button type="submit">Add to my deadlines</button>
+    </form>
+  </main>
+</body>
+</html>

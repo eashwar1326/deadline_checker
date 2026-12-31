@@ -49,7 +49,14 @@
         {% endfor %}
       </fieldset>
       <button type="submit">Show deadlines</button>
+      <a href="{{ url_for('upload') }}">Add a mod from its outline</a>
     </form>
+
+    {% if has_added %}
+    <form method="post" action="{{ url_for('clear_added') }}">
+      <button type="submit" class="quiet">Remove the mods I added</button>
+    </form>
+    {% endif %}
 
     {% if not chosen %}
     <p class="empty">Tick at least one mod to see its deadlines.</p>

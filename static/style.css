@@ -52,6 +52,58 @@ button {
   cursor: pointer;
 }
 
+/* A plainer button for less important actions. */
+button.quiet {
+  border: 1px solid #cbd2d9;
+  color: #1f2933;
+  background: white;
+}
+
+form a {
+  margin-left: 12px;
+}
+
+textarea,
+.row input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  border: 1px solid #9aa5b1;
+  border-radius: 4px;
+  font: inherit;
+}
+
+textarea {
+  margin-bottom: 12px;
+}
+
+/* One item on the review page. */
+.row {
+  display: grid;
+  grid-template-columns: 1fr 100px 220px;
+  gap: 0 12px;
+}
+
+.row .wide {
+  grid-column: 1 / -1;
+}
+
+.notice,
+.error {
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+
+.notice {
+  background: #ffe8a3;
+}
+
+.error {
+  color: #8a1c1c;
+  background: #fde2e2;
+}
+
 section {
   margin-bottom: 12px;
   padding: 12px 16px;
@@ -106,6 +158,10 @@ small {
 
 /* On a phone, use two columns so nothing gets squashed. */
 @media (max-width: 600px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+
   li {
     grid-template-columns: 70px 1fr;
   }

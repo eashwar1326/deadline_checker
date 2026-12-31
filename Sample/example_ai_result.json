@@ -1,0 +1,11 @@
+{
+  "code": "XX1004",
+  "title": "Sample Data Skills",
+  "items": [
+    {"name": "Lab 1", "weight": 10, "due": "2027-01-29T23:59", "note": null},
+    {"name": "Lab 2", "weight": 10, "due": "2027-02-26T23:59", "note": null},
+    {"name": "Class Test", "weight": 20, "due": "2027-03-24T14:30", "note": "In the lecture theatre"},
+    {"name": "Mini Project", "weight": 30, "due": "2027-04-11T23:59", "note": null},
+    {"name": "Final Examination", "weight": 30, "due": null, "note": "Date to be announced"}
+  ]
+}

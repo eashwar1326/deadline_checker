@@ -1,11 +1,14 @@
 """Flask app that shows every graded deadline, week by week."""
 
 import json
+import os
 from datetime import date, datetime
 from pathlib import Path
 
-from flask import Flask, render_template, request
+from flask import Flask, redirect, render_template, request, session, url_for
 
+from outline_reader import read_outline
+from review_form import build_mod, rows_from_form, rows_from_result
 from weeks import get_teaching_week
 
 DATA_FILE = Path(__file__).parent / "Sample" / "answer_key.json"
@@ -13,13 +16,40 @@ DATA_FILE = Path(__file__).parent / "Sample" / "answer_key.json"
 # The order the weeks appear on the page.
 WEEK_ORDER = [1, 2, 3, 4, 5, 6, 7, "recess", 8, 9, 10, 11, 12, 13]
 
+# The longest outline we accept, in characters.
+MAX_OUTLINE = 20000
+
+# Browsers only keep about 4000 characters per cookie, so stay below that.
+MAX_COOKIE = 3800
+
+BLANK_ROW = {"name": "", "weight": "", "due": "", "note": ""}
+
 app = Flask(__name__)
+
+# Flask signs the session cookie with this key so nobody can edit it.
+# The real website must set its own SECRET_KEY.
+app.secret_key = os.environ.get("SECRET_KEY", "only-for-my-own-computer")
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 
 def load_data():
     """Read the JSON file and return it as a Python dictionary."""
     with open(DATA_FILE, encoding="utf-8") as file:
         return json.load(file)
+
+
+def all_mods(data):
+    """Return the sample mods plus the ones this visitor added."""
+    added = session.get("added", {})
+    # If a visitor adds a mod we already have, use their version.
+    samples = [mod for mod in data["mods"] if mod["code"] not in added]
+    return samples + list(added.values())
+
+
+def fits_in_cookie(added):
+    """Check that the added mods are small enough for the browser to keep."""
+    serializer = app.session_interface.get_signing_serializer(app)
+    return len(serializer.dumps({"added": added})) <= MAX_COOKIE
 
 
 def group_deadlines(data, chosen):
@@ -78,6 +108,7 @@ def group_deadlines(data, chosen):
 def index():
     """Build the home page for the mods ticked by the student."""
     data = load_data()
+    data["mods"] = all_mods(data)
 
     # /?mods=XX1001&mods=XX1003 gives ["XX1001", "XX1003"].
     ticked = request.args.getlist("mods")
@@ -93,7 +124,69 @@ def index():
         weeks=weeks,
         undated=undated,
         outside=outside,
+        has_added=bool(session.get("added")),
     )
+
+
+@app.route("/upload", methods=["GET", "POST"])
+def upload():
+    """Show the paste page, then the review page once text is sent."""
+    if request.method == "GET":
+        return render_template("upload.html", max_length=MAX_OUTLINE)
+
+    outline = request.form.get("outline", "").strip()
+    error = None
+    if not outline:
+        error = "Paste your outline first."
+    elif len(outline) > MAX_OUTLINE:
+        error = "That outline is too long. Paste only the assessment part."
+    if error:
+        return render_template(
+            "upload.html", error=error, outline=outline, max_length=MAX_OUTLINE
+        )
+
+    result, is_example = read_outline(outline)
+    return render_template(
+        "review.html",
+        code=result["code"],
+        title=result["title"],
+        rows=rows_from_result(result) + [BLANK_ROW],
+        is_example=is_example,
+    )
+
+
+@app.route("/add", methods=["POST"])
+def add_mod():
+    """Save the checked mod in the visitor's browser, or show what's wrong."""
+    code = request.form.get("code", "")
+    title = request.form.get("title", "")
+    rows = rows_from_form(request.form)
+    mod, errors = build_mod(code, title, rows)
+
+    added = dict(session.get("added", {}))
+    added[mod["code"]] = mod
+    if not errors and not fits_in_cookie(added):
+        errors.append("There's no space left. Remove your added mods first.")
+
+    if errors:
+        return render_template(
+            "review.html",
+            code=code,
+            title=title,
+            rows=rows,
+            errors=errors,
+            is_example="is_example" in request.form,
+        )
+
+    session["added"] = added
+    return redirect(url_for("index", mods=mod["code"]))
+
+
+@app.route("/clear", methods=["POST"])
+def clear_added():
+    """Forget every mod this visitor added."""
+    session.pop("added", None)
+    return redirect(url_for("index"))
 
 
 if __name__ == "__main__":
