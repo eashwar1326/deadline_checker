@@ -17,10 +17,15 @@
 
     {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
+    <p>An AI service called Groq reads the text, so don't paste anything private.</p>
+
     <form method="post">
       <label for="outline">Paste the course outline</label>
       <textarea id="outline" name="outline" rows="14" maxlength="{{ max_length }}" required>{{ outline }}</textarea>
       <button type="submit">Find deadlines</button>
+      {% if offer_example %}
+      <button type="submit" name="use_example" value="yes" class="quiet">Show a saved example instead</button>
+      {% endif %}
     </form>
   </main>
 </body>

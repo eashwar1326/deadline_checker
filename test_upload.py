@@ -3,7 +3,7 @@
 import pytest
 
 from app import app
-from outline_reader import read_outline
+from outline_reader import load_example
 from review_form import build_mod, rows_from_result
 
 
@@ -65,13 +65,12 @@ def test_review_page_says_it_is_a_saved_example(browser):
 
 def test_empty_or_huge_outline_is_refused(browser):
     assert "Paste your outline first" in browser.post("/upload", data={"outline": " "}).text
-    assert "too long" in browser.post("/upload", data={"outline": "x" * 20001}).text
+    assert "too long" in browser.post("/upload", data={"outline": "x" * 10001}).text
 
 
 def test_added_mod_shows_on_the_deadlines_page(browser):
-    result, is_example = read_outline("anything")
     page = browser.post(
-        "/add", data=form(rows_from_result(result)), follow_redirects=True
+        "/add", data=form(rows_from_result(load_example())), follow_redirects=True
     ).text
     assert "Wed 24 Mar 2027, 02:30 PM" in page
     assert page.count("No exact date\n") == 1  # Only the final exam.

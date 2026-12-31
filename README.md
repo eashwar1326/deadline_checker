@@ -17,7 +17,7 @@ In our sample data, **Week 9 has a deadline from all three mods**: an essay wort
 - **Pick your mods** and see only their deadlines. Your choices are in the page address, so you can bookmark them.
 - **See each teaching week**, from Week 1 to 13 with recess in between, and the total weight due.
 - **Never guesses a date.** Anything without an exact date goes in its own "No exact date yet" section.
-- **Add a mod from its outline.** Paste the text, check the deadlines found, fix any mistakes, then add it.
+- **Add a mod from its outline.** Paste the text and AI finds the deadlines, even from wording like "Sunday of Week 3". You check them and fix any mistakes before they are added.
 
 ![The review page, where each deadline can be corrected before it is added.](screenshots/review.jpg)
 
@@ -27,8 +27,7 @@ In our sample data, **Week 9 has a deadline from all three mods**: an essay wort
 |---|---|
 | Deadlines by week, with totals | Working |
 | Mod picker | Working |
-| Paste an outline, then review and add it | Working, but **it always returns a saved example** |
-| AI that reads the outline | Not connected yet |
+| AI that reads a pasted outline, with a review page | Working, needs a Groq API key |
 | Telegram bot | Planned |
 
 ## Run it on your computer
@@ -59,6 +58,18 @@ Then open http://127.0.0.1:5000.
 
 To try adding a mod, click **Add a mod from its outline** and paste the text from [`Sample/XX1004_outline_example.txt`](Sample/XX1004_outline_example.txt).
 
+### Turn on the AI
+
+Without a key, the outline page shows a clearly labelled saved example. To use the real AI, create a free key at [console.groq.com/keys](https://console.groq.com/keys), then make a file called `.env` next to `app.py` with this line:
+
+```
+GROQ_API_KEY=your_key_here
+```
+
+Never commit this file. Git already ignores it. Text you paste is sent to Groq, so don't paste anything private.
+
+### Run the tests
+
 To run the tests, use the same Python with `-m pytest`. On Windows:
 
 ```powershell
@@ -72,18 +83,27 @@ To run the tests, use the same Python with `-m pytest`. On Windows:
 3. `app.py` groups the deadlines by week and adds up the weights.
 4. The page is filled in from `templates/index.html`.
 
+For a pasted outline, `outline_reader.py` sends the text and the semester calendar to an AI model on Groq. The AI must reply in a fixed format and leave a date empty when the outline doesn't give one. Nothing is added until you have checked it.
+
+### How accurate is the AI?
+
+`check_ai.py` compares the AI's answers with the correct ones. On 1 January 2027 it got **all 26 items right** across our 4 sample outlines, including week-only dates and a deadline changed by a later announcement. That is a small test on made-up outlines, so real ones may be harder. This is why the review page exists.
+
+### Files
+
 | File | What it does |
 |---|---|
 | `app.py` | The Flask app and its pages |
 | `weeks.py` | Works out the teaching week for a date |
-| `outline_reader.py` | Turns an outline into deadlines (a saved example for now) |
+| `outline_reader.py` | Turns an outline into deadlines using AI |
 | `review_form.py` | Checks what is typed on the review page |
 | `templates/`, `static/` | The pages and their styling |
 | `Sample/` | Made-up outlines and data |
-| `test_*.py` | Tests |
+| `check_ai.py` | Measures how accurate the AI is |
+| `test_*.py`, `conftest.py` | Tests, which never use the real AI |
 
 Mods you add are kept in a cookie in your own browser. There is no database or login.
 
 ## Built with
 
-Python, Flask and pytest, with coding help from [Claude Code](https://claude.com/claude-code).
+Python, Flask, pytest and Groq (running `gpt-oss-120b`), with coding help from [Claude Code](https://claude.com/claude-code).

@@ -5,19 +5,24 @@ import os
 from datetime import date, datetime
 from pathlib import Path
 
+from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, session, url_for
 
-from outline_reader import read_outline
+from outline_reader import OutlineError, load_example, read_outline
 from review_form import build_mod, rows_from_form, rows_from_result
 from weeks import get_teaching_week
+
+# Read secret keys from the .env file, if there is one.
+load_dotenv(Path(__file__).parent / ".env")
 
 DATA_FILE = Path(__file__).parent / "Sample" / "answer_key.json"
 
 # The order the weeks appear on the page.
 WEEK_ORDER = [1, 2, 3, 4, 5, 6, 7, "recess", 8, 9, 10, 11, 12, 13]
 
-# The longest outline we accept, in characters.
-MAX_OUTLINE = 20000
+# The longest outline we accept, in characters. Groq's free plan limits how
+# much text we can send each minute.
+MAX_OUTLINE = 10000
 
 # Browsers only keep about 4000 characters per cookie, so stay below that.
 MAX_COOKIE = 3800
@@ -145,7 +150,20 @@ def upload():
             "upload.html", error=error, outline=outline, max_length=MAX_OUTLINE
         )
 
-    result, is_example = read_outline(outline)
+    if "use_example" in request.form:
+        result, is_example = load_example(), True
+    else:
+        try:
+            result, is_example = read_outline(outline, load_data()["calendar"])
+        except OutlineError as problem:
+            return render_template(
+                "upload.html",
+                error=str(problem),
+                outline=outline,
+                max_length=MAX_OUTLINE,
+                offer_example=True,
+            )
+
     return render_template(
         "review.html",
         code=result["code"],

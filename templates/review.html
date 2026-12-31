@@ -16,7 +16,9 @@
     <p><a href="{{ url_for('upload') }}">Paste a different outline</a></p>
 
     {% if is_example %}
-    <p class="notice">This is a saved example, not a reading of the outline you pasted. The AI isn't connected yet.</p>
+    <p class="notice">This is a saved example, not a reading of the outline you pasted.</p>
+    {% else %}
+    <p class="notice">AI read this outline and can make mistakes. Check every date and weight.</p>
     {% endif %}
 
     {% for error in errors %}<p class="error">{{ error }}</p>{% endfor %}
