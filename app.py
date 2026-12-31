@@ -4,7 +4,7 @@ import json
 from datetime import date, datetime
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 
 from weeks import get_teaching_week
 
@@ -22,8 +22,11 @@ def load_data():
         return json.load(file)
 
 
-def group_deadlines(data):
-    """Sort every item into its week, "undated" or "outside"."""
+def group_deadlines(data, chosen):
+    """Sort the chosen mods' items into weeks, "undated" or "outside".
+
+    chosen is a list of mod codes, such as ["XX1001", "XX1003"].
+    """
     week_1_monday = date.fromisoformat(data["calendar"]["week_1_monday"])
     recess_monday = date.fromisoformat(data["calendar"]["recess_monday"])
 
@@ -35,6 +38,9 @@ def group_deadlines(data):
     outside = []
 
     for mod in data["mods"]:
+        if mod["code"] not in chosen:
+            continue
+
         for item in mod["items"]:
             deadline = {
                 "code": mod["code"],
@@ -70,10 +76,23 @@ def group_deadlines(data):
 
 @app.route("/")
 def index():
-    """Build the home page."""
-    weeks, undated, outside = group_deadlines(load_data())
+    """Build the home page for the mods ticked by the student."""
+    data = load_data()
+
+    # /?mods=XX1001&mods=XX1003 gives ["XX1001", "XX1003"].
+    ticked = request.args.getlist("mods")
+
+    # Only keep codes that are really in our data.
+    chosen = [mod["code"] for mod in data["mods"] if mod["code"] in ticked]
+
+    weeks, undated, outside = group_deadlines(data, chosen)
     return render_template(
-        "index.html", weeks=weeks, undated=undated, outside=outside
+        "index.html",
+        mods=data["mods"],
+        chosen=chosen,
+        weeks=weeks,
+        undated=undated,
+        outside=outside,
     )
 
 

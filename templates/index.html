@@ -37,6 +37,23 @@
   </header>
 
   <main>
+    <form method="get">
+      <fieldset>
+        <legend>Pick your mods</legend>
+        {% for mod in mods %}
+        <label>
+          <input type="checkbox" name="mods" value="{{ mod.code }}"
+                 {% if mod.code in chosen %}checked{% endif %}>
+          <span class="code">{{ mod.code }}</span> {{ mod.title }}
+        </label>
+        {% endfor %}
+      </fieldset>
+      <button type="submit">Show deadlines</button>
+    </form>
+
+    {% if not chosen %}
+    <p class="empty">Tick at least one mod to see its deadlines.</p>
+    {% else %}
     {% for week, info in weeks.items() %}
     <section>
       <h2>
@@ -64,10 +81,15 @@
 
     <section>
       <h2>No exact date yet</h2>
+      {% if undated %}
       <ul>
         {% for deadline in undated %}{{ show_deadline(deadline) }}{% endfor %}
       </ul>
+      {% else %}
+      <p class="empty">Everything has a date</p>
+      {% endif %}
     </section>
+    {% endif %}
   </main>
 </body>
 </html>
