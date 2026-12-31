@@ -1,0 +1,50 @@
+{
+  "note": "SAMPLE DATA - not real NTU courses. due is Singapore time. due null means the source gives no exact date, so the AI must not invent one.",
+  "calendar": {
+    "week_1_monday": "2027-01-11",
+    "recess_monday": "2027-03-01",
+    "recess_after_week": 7,
+    "last_teaching_day": "2027-04-16"
+  },
+  "mods": [
+    {
+      "code": "XX1001",
+      "title": "Introduction to Sample Programming",
+      "items": [
+        {"name": "Quiz 1", "weight": 10, "due": "2027-02-05T23:59"},
+        {"name": "Assignment 1", "weight": 15, "due": "2027-02-21T23:59"},
+        {"name": "Quiz 2", "weight": 10, "due": "2027-03-19T23:59"},
+        {"name": "Group Project Report", "weight": 25, "due": "2027-04-09T17:00"},
+        {"name": "Final Examination", "weight": 40, "due": null, "note": "Date to be announced"}
+      ]
+    },
+    {
+      "code": "XX1002",
+      "title": "Sample Calculus",
+      "items": [
+        {"name": "Online Exercise 1", "weight": 2, "due": "2027-01-31T23:59", "week": 3},
+        {"name": "Video 1", "weight": 2.5, "due": "2027-02-02T10:30", "week": 4},
+        {"name": "Online Exercise 2", "weight": 2, "due": "2027-02-14T23:59", "week": 5},
+        {"name": "Midterm", "weight": 25, "due": "2027-02-23T10:30", "week": 7},
+        {"name": "Online Exercise 3", "weight": 2, "due": "2027-02-28T23:59", "week": 7},
+        {"name": "Video 2", "weight": 2.5, "due": "2027-03-09T10:30", "week": 8},
+        {"name": "Online Exercise 4", "weight": 2, "due": "2027-03-21T23:59", "week": 9},
+        {"name": "Online Exercise 5", "weight": 2, "due": "2027-04-04T23:59", "week": 11},
+        {"name": "Tutorial participation", "weight": 10, "due": null, "note": "Ongoing"},
+        {"name": "Final exam", "weight": 50, "due": null, "note": "Follows university exam timetable"}
+      ]
+    },
+    {
+      "code": "XX1003",
+      "title": "Sample Communication Skills",
+      "items": [
+        {"name": "Reflection 1", "weight": 10, "due": "2027-02-12T23:59"},
+        {"name": "Individual Essay", "weight": 40, "due": "2027-03-17T23:59", "due_before_announcement": "2027-03-12T23:59"},
+        {"name": "Group Presentation", "weight": 30, "due": null, "week": 10, "note": "During own tutorial slot, 22 to 26 Mar"},
+        {"name": "Peer evaluation form", "weight": null, "due": "2027-03-28T23:59", "added_by_announcement": true, "note": "Part of the presentation's 30%, do not count twice"},
+        {"name": "Reflection 2", "weight": 10, "due": "2027-04-02T23:59"},
+        {"name": "Class Participation", "weight": 10, "due": null, "note": "Ongoing"}
+      ]
+    }
+  ]
+}

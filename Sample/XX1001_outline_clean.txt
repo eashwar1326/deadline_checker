@@ -1,0 +1,26 @@
+*** SAMPLE DATA - NOT A REAL NTU COURSE ***
+
+COURSE OUTLINE
+Course Code:   XX1001
+Course Title:  Introduction to Sample Programming
+Academic Year: AY2026-27, Semester 2
+AUs:           3
+
+1. COURSE AIMS
+This course introduces basic programming ideas: variables, control flow,
+functions, lists and simple file handling.
+
+2. ASSESSMENT
+
+Component              Weight   Type         Due
+---------------------  -------  -----------  ---------------------------
+Quiz 1                 10%      Individual   Fri 5 Feb 2027, 11:59pm
+Assignment 1           15%      Individual   Sun 21 Feb 2027, 11:59pm
+Quiz 2                 10%      Individual   Fri 19 Mar 2027, 11:59pm
+Group Project Report   25%      Group        Fri 9 Apr 2027, 5:00pm
+Final Examination      40%      Individual   Date to be announced
+---------------------  -------
+Total                  100%
+
+3. LATE SUBMISSION
+10% of the component mark is deducted for each day late, up to 3 days.

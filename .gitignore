@@ -1,0 +1,9 @@
+# Installed packages (anyone can reinstall them from requirements.txt)
+.venv/
+
+# Files Python and pytest create by themselves
+__pycache__/
+.pytest_cache/
+
+# Secret keys, for later. Never commit these.
+.env

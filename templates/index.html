@@ -1,0 +1,73 @@
+{# A macro is like a function: it draws one deadline. #}
+{% macro show_deadline(deadline) %}
+<li>
+  <span class="code">{{ deadline.code }}</span>
+  <span class="name">
+    {{ deadline.name }}
+    {% if deadline.note %}<small>{{ deadline.note }}</small>{% endif %}
+  </span>
+  <span class="due">
+    {% if deadline.due %}
+      {{ deadline.due.strftime("%a %d %b %Y, %I:%M %p") }}
+    {% else %}
+      No exact date
+    {% endif %}
+  </span>
+  <span class="weight">
+    {% if deadline.weight is none %}
+      part of another item
+    {% else %}
+      {{ deadline.weight }}%
+    {% endif %}
+  </span>
+</li>
+{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semester deadlines</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Semester deadlines</h1>
+    <span class="sample-label">Sample data</span>
+  </header>
+
+  <main>
+    {% for week, info in weeks.items() %}
+    <section>
+      <h2>
+        {% if week == "recess" %}Recess week{% else %}Week {{ week }}{% endif %}
+        <span class="total">Total due: {{ info.total }}%</span>
+      </h2>
+      {% if info.deadlines %}
+      <ul>
+        {% for deadline in info.deadlines %}{{ show_deadline(deadline) }}{% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">Nothing due</p>
+      {% endif %}
+    </section>
+    {% endfor %}
+
+    {% if outside %}
+    <section>
+      <h2>Outside teaching weeks</h2>
+      <ul>
+        {% for deadline in outside %}{{ show_deadline(deadline) }}{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <section>
+      <h2>No exact date yet</h2>
+      <ul>
+        {% for deadline in undated %}{{ show_deadline(deadline) }}{% endfor %}
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

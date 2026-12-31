@@ -1,0 +1,32 @@
+*** SAMPLE DATA - NOT A REAL NTU COURSE ***
+
+XX1002 SAMPLE CALCULUS                               AY26/27 Sem 2
+Lecture: Tuesdays 10.30am - 12.20pm      Tutorials: start from Wk 2
+
+Course content
+Limits, differentiation, integration and simple differential equations.
+Students are expected to attempt tutorial questions before class. This
+course uses a flipped approach, so please note that there are two graded
+pre-lecture videos (5% in total, equally weighted). Video 1 must be
+completed before the Week 4 lecture and Video 2 before the Week 8 lecture.
+Completion is tracked automatically and the videos close when the lecture
+starts.
+
+Weekly schedule
+Wk 1-3    Limits and continuity
+Wk 4-6    Differentiation
+Wk 7      Midterm (held during the lecture slot, covers Wk 1-5)
+Recess
+Wk 8-10   Integration
+Wk 11-13  Differential equations, revision
+
+Assessment
+  CA1  Online exercises x5 ............ 10%  (2% each)
+  CA2  Midterm ........................ 25%
+  CA3  Tutorial participation ......... 10%
+  CA4  Videos ......................... see above
+  Final exam .......................... 50%
+
+Online exercises are due on the Sunday of Weeks 3, 5, 7, 9 and 11 at
+11.59pm. No extensions will be given. The exam date will follow the
+university exam timetable.
