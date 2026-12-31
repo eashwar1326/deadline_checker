@@ -72,8 +72,9 @@ def test_added_mod_shows_on_the_deadlines_page(browser):
     page = browser.post(
         "/add", data=form(rows_from_result(load_example())), follow_redirects=True
     ).text
-    assert "Wed 24 Mar 2027, 02:30 PM" in page
-    assert page.count("No exact date\n") == 1  # Only the final exam.
+    assert "Wed 24 Mar" in page
+    assert "2:30 PM" in page
+    assert page.count("<small>No exact date</small>") == 1  # Only the final exam.
 
 
 def test_other_visitors_do_not_see_my_mod(browser):

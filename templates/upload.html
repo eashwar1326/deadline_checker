@@ -1,32 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Add a mod</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <header>
-    <h1>Add a mod</h1>
-    <span class="sample-label">Sample data</span>
-  </header>
+{% extends "base.html" %}
 
-  <main>
-    <p><a href="{{ url_for('index') }}">Back to deadlines</a></p>
+{% block title %}Add a mod{% endblock %}
+{% block heading %}Add a mod{% endblock %}
+{% block intro %}Paste the outline and AI will find the deadlines for you to check.{% endblock %}
 
-    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% block content %}
+<p><a href="{{ url_for('index') }}">Back to deadlines</a></p>
 
-    <p>An AI service called Groq reads the text, so don't paste anything private.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
 
-    <form method="post">
-      <label for="outline">Paste the course outline</label>
-      <textarea id="outline" name="outline" rows="14" maxlength="{{ max_length }}" required>{{ outline }}</textarea>
-      <button type="submit">Find deadlines</button>
-      {% if offer_example %}
-      <button type="submit" name="use_example" value="yes" class="quiet">Show a saved example instead</button>
-      {% endif %}
-    </form>
-  </main>
-</body>
-</html>
+<form method="post" class="card">
+  <label for="outline"><strong>Paste the course outline</strong></label>
+  <textarea id="outline" name="outline" rows="14" maxlength="{{ max_length }}" required>{{ outline }}</textarea>
+  <p><small>An AI service called Groq reads the text, so don't paste anything private.</small></p>
+  <div class="actions">
+    <button type="submit">Find deadlines</button>
+    {% if offer_example %}
+    <button type="submit" name="use_example" value="yes" class="quiet">Show a saved example instead</button>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

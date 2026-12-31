@@ -4,7 +4,7 @@ See every graded deadline for your NTU mods, week by week, with how much each on
 
 > **All mods and dates here are made-up sample data.** This is a student hackathon project and isn't an official NTU site.
 
-![The deadlines page with three mods picked. Week 9 has three deadlines worth 52% in total.](screenshots/deadlines.jpg)
+![The deadlines page with three mods picked. A chart shows Week 9 is the busiest week.](screenshots/deadlines.jpg)
 
 ## The problem
 
@@ -15,6 +15,7 @@ In our sample data, **Week 9 has a deadline from all three mods**: an essay wort
 ## What it does
 
 - **Pick your mods** and see only their deadlines. Your choices are in the page address, so you can bookmark them.
+- **Spot busy weeks at a glance** with a chart of the whole semester, coloured by mod.
 - **See each teaching week**, from Week 1 to 13 with recess in between, and the total weight due.
 - **Never guesses a date.** Anything without an exact date goes in its own "No exact date yet" section.
 - **Add a mod from its outline.** Paste the text and AI finds the deadlines, even from wording like "Sunday of Week 3". You check them and fix any mistakes before they are added.
@@ -81,7 +82,7 @@ To run the tests, use the same Python with `-m pytest`. On Windows:
 1. `app.py` reads the mods and the semester calendar from `Sample/answer_key.json`.
 2. `weeks.py` turns each due date into a teaching week. Recess has no week number, so it is handled separately.
 3. `app.py` groups the deadlines by week and adds up the weights.
-4. The page is filled in from `templates/index.html`.
+4. The page is filled in from `templates/index.html`. The chart is plain HTML and CSS, with no JavaScript.
 
 For a pasted outline, `outline_reader.py` sends the text and the semester calendar to an AI model on Groq. The AI must reply in a fixed format and leave a date empty when the outline doesn't give one. Nothing is added until you have checked it.
 

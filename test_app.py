@@ -2,7 +2,7 @@
 
 import pytest
 
-from app import app, group_deadlines, load_data
+from app import app, find_busiest, group_deadlines, load_data, pick_colours
 
 
 # Each row: the mods picked, then the totals we worked out by hand.
@@ -47,3 +47,25 @@ def test_page_asks_for_a_mod_when_none_are_ticked():
 
 def test_unknown_mod_is_ignored():
     assert "Tick at least one mod" in get_page("/?mods=ABC123")
+
+
+def test_each_week_shows_its_own_dates():
+    weeks, undated, outside = group_deadlines(load_data(), [])
+    assert str(weeks[1]["monday"]) == "2027-01-11"
+    assert str(weeks["recess"]["monday"]) == "2027-03-01"
+    assert str(weeks[8]["monday"]) == "2027-03-08"
+    assert str(weeks[13]["sunday"]) == "2027-04-18"
+
+
+def test_busiest_week():
+    weeks, undated, outside = group_deadlines(load_data(), ["XX1002"])
+    assert find_busiest(weeks) == 7
+    weeks, undated, outside = group_deadlines(load_data(), [])
+    assert find_busiest(weeks) is None
+
+
+def test_extra_mods_share_a_colour():
+    colours = pick_colours([{"code": f"M{number}"} for number in range(1, 11)])
+    assert colours["M1"] == 1
+    assert colours["M8"] == 8
+    assert colours["M9"] == colours["M10"] == 0

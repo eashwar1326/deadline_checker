@@ -1,98 +1,152 @@
+/* Colours used in more than one place. Change them here. */
+:root {
+  --ink: #16213a;
+  --grey: #56607a;
+  --line: #dde2ec;
+  --background: #eef1f6;
+}
+
+/* One colour per mod. This set still works for colour-blind readers. */
+.colour-0 { background: #8a93a6; }
+.colour-1 { background: #257de0; }
+.colour-2 { background: #f47230; }
+.colour-3 { background: #00b894; }
+.colour-4 { background: #f2a600; }
+.colour-5 { background: #ee7fac; }
+.colour-6 { background: #008a17; }
+.colour-7 { background: #6a4ce2; }
+.colour-8 { background: #ec4647; }
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  max-width: 800px;
+  margin: 0;
+  font-family: Lexend, system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--background);
+}
+
+.page {
+  max-width: 860px;
   margin: 0 auto;
   padding: 24px 16px;
-  font-family: system-ui, sans-serif;
-  color: #1f2933;
-  background: #f5f6f8;
 }
 
 header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  color: white;
+  background: var(--ink);
+}
+
+header p {
+  margin: 4px 0 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+small {
+  font-size: 14px;
+  color: var(--grey);
+}
+
+a {
+  color: inherit;
 }
 
 .sample-label {
-  padding: 2px 8px;
-  border-radius: 4px;
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid white;
+  border-radius: 20px;
   font-size: 13px;
-  background: #ffe8a3;
+  font-weight: 400;
+  vertical-align: middle;
 }
 
-form {
-  margin-bottom: 20px;
-}
-
-fieldset {
-  margin: 0 0 12px;
-  padding: 8px 16px;
-  border: 1px solid #cbd2d9;
-  border-radius: 6px;
+/* A white box. Most things on the page sit in one. */
+.card {
+  margin-bottom: 12px;
+  padding: 20px;
+  border-radius: 14px;
   background: white;
 }
 
-legend {
-  font-weight: 600;
+/* The small coloured circle beside a mod code. */
+.dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  border-radius: 50%;
 }
 
-label {
-  display: block;
-  padding: 6px 0;
-}
+/* ---------- Buttons and boxes to type in ---------- */
 
 button {
-  padding: 10px 16px;
-  border: none;
-  border-radius: 6px;
+  padding: 11px 20px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
   font: inherit;
   font-weight: 600;
   color: white;
-  background: #1d4ed8;
+  background: var(--ink);
   cursor: pointer;
 }
 
 /* A plainer button for less important actions. */
 button.quiet {
-  border: 1px solid #cbd2d9;
-  color: #1f2933;
+  margin-bottom: 12px;
+  color: var(--ink);
   background: white;
 }
 
-form a {
-  margin-left: 12px;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.actions button.quiet {
+  margin-bottom: 0;
 }
 
 textarea,
 .row input {
-  box-sizing: border-box;
   width: 100%;
   margin-top: 4px;
-  padding: 8px;
-  border: 1px solid #9aa5b1;
-  border-radius: 4px;
+  padding: 10px;
+  border: 1px solid #8a93a6;
+  border-radius: 8px;
   font: inherit;
 }
 
-textarea {
-  margin-bottom: 12px;
-}
-
-/* One item on the review page. */
-.row {
-  display: grid;
-  grid-template-columns: 1fr 100px 220px;
-  gap: 0 12px;
-}
-
-.row .wide {
-  grid-column: 1 / -1;
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #257de0;
+  outline-offset: 2px;
 }
 
 .notice,
 .error {
-  padding: 10px 14px;
-  border-radius: 6px;
+  padding: 12px 16px;
+  border-radius: 10px;
 }
 
 .notice {
@@ -104,71 +158,249 @@ textarea {
   background: #fde2e2;
 }
 
-section {
-  margin-bottom: 12px;
-  padding: 12px 16px;
-  border-radius: 6px;
-  background: white;
+.empty {
+  margin: 0;
+  color: var(--grey);
 }
 
-h2 {
+/* ---------- Mod picker ---------- */
+
+.mods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.mods label {
   display: flex;
-  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* A ticked mod gets a darker border. */
+.mods label:has(input:checked) {
+  border-color: var(--ink);
+}
+
+.mods input {
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: var(--ink);
+}
+
+.mods small {
+  display: block;
+}
+
+/* ---------- Semester chart ---------- */
+
+.chart {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  margin: 24px 0 14px;
+}
+
+.chart a {
+  border-radius: 6px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.chart a:hover {
+  background: var(--background);
+}
+
+/* The blocks stack up from the bottom. The top space is for the number. */
+.bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 170px;
+  padding-top: 26px;
+  border-bottom: 1px solid #8a93a6;
+}
+
+.bar b {
+  margin-top: -24px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bar i {
+  flex-shrink: 0;
+  width: 24px;
+}
+
+.bar b + i {
+  border-radius: 4px 4px 0 0;
+}
+
+.week-number {
+  display: block;
+  padding: 4px 0;
+  font-size: 14px;
+  color: var(--grey);
+}
+
+.week-number abbr {
+  text-decoration: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
   margin: 0;
-  font-size: 18px;
+  font-size: 14px;
+}
+
+/* ---------- Weeks ---------- */
+
+/* The week's name on the left and its deadlines on the right. */
+.week {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 20px;
+  scroll-margin-top: 12px;
+}
+
+/* The week you jumped to from the chart. */
+.week:target {
+  outline: 3px solid var(--ink);
+}
+
+.week-title small,
+.total {
+  display: block;
 }
 
 .total {
-  font-size: 15px;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.busiest {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #ffe8a3;
+}
+
+/* Weeks with nothing due shrink to one line. */
+.nothing {
+  align-items: center;
+  padding: 10px 20px;
+  background: none;
+  border: 1px solid #cdd4e1;
+}
+
+.nothing h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.nothing .total {
+  display: none;
 }
 
 ul {
-  margin: 8px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Each deadline is a row with four columns. */
 li {
   display: grid;
-  grid-template-columns: 70px 1fr 200px 90px;
-  gap: 12px;
-  padding: 8px 0;
-  border-top: 1px solid #e4e7eb;
-  font-size: 15px;
+  grid-template-columns: 105px 1fr auto;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
 }
 
-.code {
+li:first-child {
+  padding-top: 0;
+  border-top: none;
+}
+
+li:last-child {
+  padding-bottom: 0;
+}
+
+li strong {
   font-weight: 600;
 }
 
+li small {
+  display: block;
+}
+
 .weight {
+  max-width: 100px;
+  font-size: 21px;
+  font-weight: 800;
   text-align: right;
 }
 
-small {
-  display: block;
-  color: #5f6b7a;
+.weight small {
+  font-weight: 400;
 }
 
-.empty {
-  margin: 4px 0 0;
-  color: #5f6b7a;
+/* ---------- Review page ---------- */
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 110px 240px;
+  gap: 12px;
 }
 
-/* On a phone, use two columns so nothing gets squashed. */
-@media (max-width: 600px) {
+.row .wide {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 27px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .week,
   .row {
     grid-template-columns: 1fr;
   }
 
-  li {
-    grid-template-columns: 70px 1fr;
+  .nothing {
+    grid-template-columns: 1fr auto;
+    padding: 10px 16px;
   }
 
-  .due,
-  .weight {
-    grid-column: 2;
-    text-align: left;
+  li {
+    grid-template-columns: 88px 1fr auto;
+    gap: 10px;
+  }
+
+  .bar i {
+    width: 16px;
+  }
+
+  .bar b,
+  .week-number {
+    font-size: 11px;
   }
 }

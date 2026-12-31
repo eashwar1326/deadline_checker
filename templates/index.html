@@ -1,102 +1,135 @@
-{# A macro is like a function: it draws one deadline. #}
-{% macro show_deadline(deadline) %}
-<li>
-  <span class="code">{{ deadline.code }}</span>
-  <span class="name">
-    {{ deadline.name }}
-    {% if deadline.note %}<small>{{ deadline.note }}</small>{% endif %}
-  </span>
-  <span class="due">
-    {% if deadline.due %}
-      {{ deadline.due.strftime("%a %d %b %Y, %I:%M %p") }}
-    {% else %}
-      No exact date
-    {% endif %}
-  </span>
-  <span class="weight">
-    {% if deadline.weight is none %}
-      part of another item
-    {% else %}
+{% extends "base.html" %}
+
+{% block heading %}Semester deadlines{% endblock %}
+{% block intro %}See what's due each week, and spot the busy weeks early.{% endblock %}
+
+{% block content %}
+{# Macros are like functions. This one names a week. #}
+{% macro week_name(week) %}{% if week == "recess" %}Recess{% else %}Week {{ week }}{% endif %}{% endmacro %}
+
+{# This one draws a list of deadlines. #}
+{% macro show_deadlines(deadlines) %}
+<ul>
+  {% for deadline in deadlines %}
+  <li>
+    <span class="due">
+      {% if deadline.due %}
+      <strong>{{ deadline.due.strftime("%a") }} {{ deadline.due.day }} {{ deadline.due.strftime("%b") }}</strong>
+      <small>{{ deadline.due.strftime("%I:%M %p").lstrip("0") }}</small>
+      {% else %}
+      <small>No exact date</small>
+      {% endif %}
+    </span>
+    <span class="name">
+      <strong>{{ deadline.name }}</strong>
+      <small><span class="dot colour-{{ colours[deadline.code] }}"></span>{{ deadline.code }}</small>
+      {% if deadline.note %}<small>{{ deadline.note }}</small>{% endif %}
+    </span>
+    <span class="weight">
+      {% if deadline.weight is none %}
+      <small>part of another item</small>
+      {% else %}
       {{ deadline.weight }}%
-    {% endif %}
-  </span>
-</li>
+      {% endif %}
+    </span>
+  </li>
+  {% endfor %}
+</ul>
 {% endmacro %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Semester deadlines</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <header>
-    <h1>Semester deadlines</h1>
-    <span class="sample-label">Sample data</span>
-  </header>
 
-  <main>
-    <form method="get">
-      <fieldset>
-        <legend>Pick your mods</legend>
-        {% for mod in mods %}
-        <label>
-          <input type="checkbox" name="mods" value="{{ mod.code }}"
-                 {% if mod.code in chosen %}checked{% endif %}>
-          <span class="code">{{ mod.code }}</span> {{ mod.title }}
-        </label>
-        {% endfor %}
-      </fieldset>
-      <button type="submit">Show deadlines</button>
-      <a href="{{ url_for('upload') }}">Add a mod from its outline</a>
-    </form>
-
-    {% if has_added %}
-    <form method="post" action="{{ url_for('clear_added') }}">
-      <button type="submit" class="quiet">Remove the mods I added</button>
-    </form>
-    {% endif %}
-
-    {% if not chosen %}
-    <p class="empty">Tick at least one mod to see its deadlines.</p>
-    {% else %}
-    {% for week, info in weeks.items() %}
-    <section>
-      <h2>
-        {% if week == "recess" %}Recess week{% else %}Week {{ week }}{% endif %}
-        <span class="total">Total due: {{ info.total }}%</span>
-      </h2>
-      {% if info.deadlines %}
-      <ul>
-        {% for deadline in info.deadlines %}{{ show_deadline(deadline) }}{% endfor %}
-      </ul>
-      {% else %}
-      <p class="empty">Nothing due</p>
-      {% endif %}
-    </section>
+<form method="get" class="card">
+  <h2>Pick your mods</h2>
+  <div class="mods">
+    {% for mod in mods %}
+    <label>
+      <input type="checkbox" name="mods" value="{{ mod.code }}"
+             {% if mod.code in chosen %}checked{% endif %}>
+      <span>
+        <strong><span class="dot colour-{{ colours[mod.code] }}"></span>{{ mod.code }}</strong>
+        <small>{{ mod.title }}</small>
+      </span>
+    </label>
     {% endfor %}
+  </div>
+  <div class="actions">
+    <button type="submit">Show deadlines</button>
+    <a href="{{ url_for('upload') }}">Add a mod from its outline</a>
+  </div>
+</form>
 
-    {% if outside %}
-    <section>
-      <h2>Outside teaching weeks</h2>
-      <ul>
-        {% for deadline in outside %}{{ show_deadline(deadline) }}{% endfor %}
-      </ul>
-    </section>
-    {% endif %}
+{% if has_added %}
+<form method="post" action="{{ url_for('clear_added') }}">
+  <button type="submit" class="quiet">Remove the mods I added</button>
+</form>
+{% endif %}
 
-    <section>
-      <h2>No exact date yet</h2>
-      {% if undated %}
-      <ul>
-        {% for deadline in undated %}{{ show_deadline(deadline) }}{% endfor %}
-      </ul>
-      {% else %}
-      <p class="empty">Everything has a date</p>
-      {% endif %}
-    </section>
-    {% endif %}
-  </main>
-</body>
-</html>
+{% if not chosen %}
+<p class="empty">Tick at least one mod to see its deadlines.</p>
+{% else %}
+
+<section class="card">
+  <h2>Your semester at a glance</h2>
+  {% if busiest %}
+  <p>Your busiest week is <a href="#week-{{ busiest }}"><strong>{{ week_name(busiest) }}</strong></a>,
+    with {{ weeks[busiest].deadlines|length }} deadline{% if weeks[busiest].deadlines|length > 1 %}s{% endif %}.
+    Click any week to jump to it.</p>
+  {% endif %}
+
+  {# Each bar is made of blocks, one per deadline, as tall as its weight. #}
+  <div class="chart">
+    {% for week, info in weeks.items() %}
+    <a href="#week-{{ week }}" title="{{ week_name(week) }}: {{ info.total }}% due{% for deadline in info.deadlines %}&#10;{{ deadline.code }} {{ deadline.name }}{% if deadline.weight %} ({{ deadline.weight }}%){% endif %}{% endfor %}">
+      <span class="bar">
+        {% if info.total %}<b>{{ info.total }}</b>{% endif %}
+        {% for deadline in info.deadlines if deadline.weight %}
+        <i class="colour-{{ colours[deadline.code] }}" style="height: {{ deadline.weight / weeks[busiest].total * 100 }}%"></i>
+        {% endfor %}
+      </span>
+      <span class="week-number">{% if week == "recess" %}<abbr title="Recess">R</abbr>{% else %}{{ week }}{% endif %}</span>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="legend">
+    {% for code in chosen %}<span><span class="dot colour-{{ colours[code] }}"></span>{{ code }}</span>{% endfor %}
+  </p>
+  <p><small>The numbers are % due each teaching week, and R is recess. They add up weights from different mods, so 50 doesn't mean half of one grade.</small></p>
+</section>
+
+{% for week, info in weeks.items() %}
+<section id="week-{{ week }}" class="card week {% if not info.deadlines %}nothing{% endif %}">
+  <div class="week-title">
+    <h2>{{ week_name(week) }}</h2>
+    <small>{{ info.monday.day }} {{ info.monday.strftime("%b") }} to {{ info.sunday.day }} {{ info.sunday.strftime("%b") }}</small>
+    <span class="total">{{ info.total }}% due</span>
+    {% if week == busiest %}<span class="busiest">Busiest week</span>{% endif %}
+  </div>
+  {% if info.deadlines %}
+  {{ show_deadlines(info.deadlines) }}
+  {% else %}
+  <p class="empty">Nothing due</p>
+  {% endif %}
+</section>
+{% endfor %}
+
+{% if outside %}
+<section class="card week">
+  <div class="week-title">
+    <h2>Outside teaching weeks</h2>
+  </div>
+  {{ show_deadlines(outside) }}
+</section>
+{% endif %}
+
+<section class="card week">
+  <div class="week-title">
+    <h2>No exact date yet</h2>
+    <small>Watch for announcements</small>
+  </div>
+  {% if undated %}
+  {{ show_deadlines(undated) }}
+  {% else %}
+  <p class="empty">Everything has a date</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

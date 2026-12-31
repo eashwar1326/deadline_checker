@@ -2,7 +2,7 @@
 
 import json
 import os
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -46,9 +46,24 @@ def load_data():
 def all_mods(data):
     """Return the sample mods plus the ones this visitor added."""
     added = session.get("added", {})
-    # If a visitor adds a mod we already have, use their version.
-    samples = [mod for mod in data["mods"] if mod["code"] not in added]
-    return samples + list(added.values())
+    mods = {mod["code"]: mod for mod in data["mods"]}
+    # If a visitor adds a mod we already have, this uses their version.
+    mods.update(added)
+    return list(mods.values())
+
+
+def pick_colours(mods):
+    """Give each mod a colour number from 1 to 8. Any extra mods share 0."""
+    colours = {}
+    for number, mod in enumerate(mods, start=1):
+        colours[mod["code"]] = number if number <= 8 else 0
+    return colours
+
+
+def find_busiest(weeks):
+    """Return the week with the most weight due, or None if there is none."""
+    busiest = max(weeks, key=lambda week: weeks[week]["total"])
+    return busiest if weeks[busiest]["total"] > 0 else None
 
 
 def fits_in_cookie(added):
@@ -67,8 +82,14 @@ def group_deadlines(data, chosen):
 
     # Start with every week empty, so empty weeks still show on the page.
     weeks = {}
-    for week in WEEK_ORDER:
-        weeks[week] = {"deadlines": [], "total": 0}
+    for number, week in enumerate(WEEK_ORDER):
+        monday = week_1_monday + timedelta(weeks=number)
+        weeks[week] = {
+            "monday": monday,
+            "sunday": monday + timedelta(days=6),
+            "deadlines": [],
+            "total": 0,
+        }
     undated = []
     outside = []
 
@@ -126,6 +147,8 @@ def index():
         "index.html",
         mods=data["mods"],
         chosen=chosen,
+        colours=pick_colours(data["mods"]),
+        busiest=find_busiest(weeks),
         weeks=weeks,
         undated=undated,
         outside=outside,

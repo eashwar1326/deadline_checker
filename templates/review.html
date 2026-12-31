@@ -1,51 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Check the deadlines</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <header>
-    <h1>Check the deadlines</h1>
-    <span class="sample-label">Sample data</span>
-  </header>
+{% extends "base.html" %}
 
-  <main>
-    <p><a href="{{ url_for('upload') }}">Paste a different outline</a></p>
+{% block title %}Check the deadlines{% endblock %}
+{% block heading %}Check the deadlines{% endblock %}
+{% block intro %}Compare these with your outline and fix anything wrong.{% endblock %}
 
-    {% if is_example %}
-    <p class="notice">This is a saved example, not a reading of the outline you pasted.</p>
-    {% else %}
-    <p class="notice">AI read this outline and can make mistakes. Check every date and weight.</p>
-    {% endif %}
+{% block content %}
+<p><a href="{{ url_for('upload') }}">Paste a different outline</a></p>
 
-    {% for error in errors %}<p class="error">{{ error }}</p>{% endfor %}
+{% if is_example %}
+<p class="notice">This is a saved example, not a reading of the outline you pasted.</p>
+{% else %}
+<p class="notice">AI read this outline and can make mistakes. Check every date and weight.</p>
+{% endif %}
 
-    <p>Compare these with your outline and fix anything wrong. To remove an item, clear its name.</p>
+{% for error in errors %}<p class="error">{{ error }}</p>{% endfor %}
 
-    <form method="post" action="{{ url_for('add_mod') }}">
-      {# Remembers the "saved example" message if the form has mistakes. #}
-      {% if is_example %}<input type="hidden" name="is_example" value="yes">{% endif %}
+<form method="post" action="{{ url_for('add_mod') }}">
+  {# Remembers the "saved example" message if the form has mistakes. #}
+  {% if is_example %}<input type="hidden" name="is_example" value="yes">{% endif %}
 
-      <section class="row">
-        <label>Mod code <input name="code" value="{{ code }}" maxlength="12" required></label>
-        <label class="wide">Title <input name="title" value="{{ title }}" maxlength="80"></label>
-      </section>
+  <section class="card row">
+    <label>Mod code <input name="code" value="{{ code }}" maxlength="12" required></label>
+    <label class="wide">Title <input name="title" value="{{ title }}" maxlength="80"></label>
+  </section>
 
-      {% for row in rows %}
-      <section class="row">
-        <label>Name <input name="name" value="{{ row.name }}" maxlength="80"></label>
-        <label>Weight (%) <input name="weight" value="{{ row.weight }}" inputmode="decimal"></label>
-        <label>Due <input type="datetime-local" name="due" value="{{ row.due }}"></label>
-        <label class="wide">Note <input name="note" value="{{ row.note }}" maxlength="120"></label>
-      </section>
-      {% endfor %}
+  <p>To remove an item, clear its name. Leave the weight empty if it's part of another item, and the due date empty if there's no exact date.</p>
 
-      <p class="empty">The last row is blank in case something was missed. Leave the weight empty if it's part of another item, and the due date empty if there's no exact date.</p>
-      <button type="submit">Add to my deadlines</button>
-    </form>
-  </main>
-</body>
-</html>
+  {% for row in rows %}
+  <section class="card row">
+    {% if loop.last %}<p class="wide">Was something missed? Add it here.</p>{% endif %}
+    <label>Name <input name="name" value="{{ row.name }}" maxlength="80"></label>
+    <label>Weight (%) <input name="weight" value="{{ row.weight }}" inputmode="decimal"></label>
+    <label>Due <input type="datetime-local" name="due" value="{{ row.due }}"></label>
+    <label class="wide">Note <input name="note" value="{{ row.note }}" maxlength="120"></label>
+  </section>
+  {% endfor %}
+
+  <button type="submit">Add to my deadlines</button>
+</form>
+{% endblock %}
