@@ -1,13 +1,14 @@
 import os
+import threading
 
 import telebot
 from dotenv import load_dotenv
 from telebot.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from app import load_data
-from bot_messages import next_message, week_message
+from bot_messages import next_message, week_message, demo_message
 from bot_storage import get_mods, toggle_mod
-
+from bot_reminders import keep_checking
 load_dotenv()
 bot = telebot.TeleBot(os.environ["TELEGRAM_BOT_TOKEN"])
 
@@ -66,11 +67,22 @@ def next_up(message):
     else:
         bot.reply_to(message, "Pick your mods first: /mods")
 
+@bot.message_handler(commands=["demo"])
+def demo(message):
+    codes = get_mods(message.chat.id)
+
+    if codes:
+        bot.reply_to(message, demo_message(codes))
+    else:
+        bot.reply_to(message, "Pick your mods first: /mods")
+
 bot.set_my_commands([
-        telebot.types.BotCommand("next", "See your next 3 deadlines"),
+        telebot.types.BotCommand("demo", "See what a reminder looks like"),
+    telebot.types.BotCommand("next", "See your next 3 deadlines"),
     telebot.types.BotCommand("mods", "Pick your mods"),
     telebot.types.BotCommand("week", "See what's due, like /week 9"),
 ])
 
+threading.Thread(target=keep_checking, args=(bot,), daemon=True).start()
 print("Bot is running. Press Ctrl+C to stop.")
 bot.infinity_polling()

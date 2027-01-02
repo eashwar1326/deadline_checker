@@ -13,6 +13,10 @@ def connect():
         "CREATE TABLE IF NOT EXISTS picks "
         "(chat_id INTEGER, code TEXT, PRIMARY KEY (chat_id, code))"
     )
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS reminded "
+        "(chat_id INTEGER, day TEXT, PRIMARY KEY (chat_id, day))"
+    )
     return db
 
 
@@ -34,5 +38,30 @@ def toggle_mod(chat_id, code):
         db.execute("DELETE FROM picks WHERE chat_id = ? AND code = ?", (chat_id, code))
     else:
         db.execute("INSERT INTO picks VALUES (?, ?)", (chat_id, code))
+    db.commit()
+    db.close()
+
+def get_people():
+    """Return the chat ID of everyone who picked a mod."""
+    db = connect()
+    rows = db.execute("SELECT DISTINCT chat_id FROM picks").fetchall()
+    db.close()
+    return [row[0] for row in rows]
+
+
+def was_reminded(chat_id, day):
+    """Check if this person already got a reminder on this day."""
+    db = connect()
+    row = db.execute(
+        "SELECT 1 FROM reminded WHERE chat_id = ? AND day = ?", (chat_id, str(day))
+    ).fetchone()
+    db.close()
+    return row is not None
+
+
+def mark_reminded(chat_id, day):
+    """Remember that this person got today's reminder."""
+    db = connect()
+    db.execute("INSERT OR IGNORE INTO reminded VALUES (?, ?)", (chat_id, str(day)))
     db.commit()
     db.close()
