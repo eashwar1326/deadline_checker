@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from telebot.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from app import load_data
-from bot_messages import week_message
+from bot_messages import next_message, week_message
 from bot_storage import get_mods, toggle_mod
 
 load_dotenv()
@@ -57,8 +57,17 @@ def week(message):
     else:
         bot.reply_to(message, "Send a week from 1 to 13, like this: /week 9")
 
+@bot.message_handler(commands=["next"])
+def next_up(message):
+    codes = get_mods(message.chat.id)
+
+    if codes:
+        bot.reply_to(message, next_message(codes))
+    else:
+        bot.reply_to(message, "Pick your mods first: /mods")
 
 bot.set_my_commands([
+        telebot.types.BotCommand("next", "See your next 3 deadlines"),
     telebot.types.BotCommand("mods", "Pick your mods"),
     telebot.types.BotCommand("week", "See what's due, like /week 9"),
 ])
