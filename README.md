@@ -22,6 +22,17 @@ In our sample data, **Week 9 has a deadline from all three mods**: an essay wort
 - **Never guesses a date.** Anything without an exact date goes in its own "No exact date yet" section.
 - **Add a mod from its outline.** Paste the text and AI finds the deadlines, even from wording like "Sunday of Week 3". You check them and fix any mistakes before they are added, and it warns you if the weights don't add up to 100%.
 
+**In Telegram**, the bot answers quick questions and messages you first:
+
+| Command | What it does |
+|---|---|
+| `/mods` | Pick your mods with buttons |
+| `/week 9` | See what's due in a week |
+| `/next` | See your next 3 deadlines |
+| `/demo` | See what a reminder looks like |
+
+It reminds you 7 days and 1 day before each deadline. For now it uses the sample mods, not ones you add on the website.
+
 ![The review page, where each deadline can be corrected before it is added.](screenshots/review.jpg)
 
 ## What works today
@@ -32,7 +43,7 @@ In our sample data, **Week 9 has a deadline from all three mods**: an essay wort
 | Mod picker | Working |
 | Next deadlines and calendar file | Working |
 | AI that reads a pasted outline, with a review page | Working, needs a Groq API key |
-| Telegram bot | Planned |
+| Telegram bot with reminders | Working |
 
 ## Run it on your computer
 
@@ -72,6 +83,20 @@ GROQ_API_KEY=your_key_here
 
 Never commit this file. Git already ignores it. Text you paste is sent to Groq, so don't paste anything private.
 
+### Run the Telegram bot
+
+Make a bot with [@BotFather](https://t.me/BotFather), then add its token to `.env`:
+
+```
+TELEGRAM_BOT_TOKEN=your_token_here
+```
+
+Then run:
+
+```powershell
+.\.venv\Scripts\python.exe bot.py
+```
+
 ### Run the tests
 
 To run the tests, use the same Python with `-m pytest`. On Windows:
@@ -89,6 +114,8 @@ To run the tests, use the same Python with `-m pytest`. On Windows:
 
 For a pasted outline, `outline_reader.py` sends the text and the semester calendar to an AI model on Groq. The AI must reply in a fixed format and leave a date empty when the outline doesn't give one. Nothing is added until you have checked it.
 
+`bot.py` uses the same code to group deadlines and work out weeks, and keeps each person's mods in a small SQLite database. Online, `web.py` runs the website and bot together: Telegram sends each message to the website, and a GitHub Actions timer starts the reminders each morning.
+
 ### How accurate is the AI?
 
 `check_ai.py` compares the AI's answers with the correct ones. On 1 January 2027 it got **all 26 items right** across our 4 sample outlines, including week-only dates and a deadline changed by a later announcement. That is a small test on made-up outlines, so real ones may be harder. This is why the review page exists.
@@ -101,13 +128,15 @@ For a pasted outline, `outline_reader.py` sends the text and the semester calend
 | `weeks.py` | Works out the teaching week for a date |
 | `outline_reader.py` | Turns an outline into deadlines using AI |
 | `calendar_file.py` | Makes the calendar file |
+| `bot.py`, `bot_messages.py`, `bot_storage.py`, `bot_reminders.py` | The Telegram bot |
+| `web.py`, `connect_bot.py` | Run the website and bot together online |
 | `review_form.py` | Checks what is typed on the review page |
 | `templates/`, `static/` | The pages and their styling |
 | `Sample/` | Made-up outlines and data |
 | `check_ai.py` | Measures how accurate the AI is |
-| `test_*.py`, `conftest.py` | Tests, which never use the real AI |
+| `test_*.py`, `conftest.py` | Tests, which never use the real AI or bot |
 
-Mods you add are kept in a cookie in your own browser. There is no database or login.
+Mods you add on the website are kept in a cookie in your own browser. The bot stores only your Telegram chat ID, the mods you picked and the days it reminded you. There is no login.
 
 ## Built with
 

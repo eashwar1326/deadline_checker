@@ -9,8 +9,18 @@ from app import load_data
 from bot_messages import next_message, week_message, demo_message
 from bot_storage import get_mods, toggle_mod
 from bot_reminders import keep_checking
+
 load_dotenv()
-bot = telebot.TeleBot(os.environ["TELEGRAM_BOT_TOKEN"])
+# Handle one message at a time, because the online version has no extra threads.
+bot = telebot.TeleBot(os.environ["TELEGRAM_BOT_TOKEN"], threaded=False)
+
+# The commands people see when they type /
+COMMANDS = [
+    telebot.types.BotCommand("mods", "Pick your mods"),
+    telebot.types.BotCommand("week", "See what's due, like /week 9"),
+    telebot.types.BotCommand("next", "See your next 3 deadlines"),
+    telebot.types.BotCommand("demo", "See what a reminder looks like"),
+]
 
 
 @bot.message_handler(commands=["start"])
@@ -76,13 +86,10 @@ def demo(message):
     else:
         bot.reply_to(message, "Pick your mods first: /mods")
 
-bot.set_my_commands([
-        telebot.types.BotCommand("demo", "See what a reminder looks like"),
-    telebot.types.BotCommand("next", "See your next 3 deadlines"),
-    telebot.types.BotCommand("mods", "Pick your mods"),
-    telebot.types.BotCommand("week", "See what's due, like /week 9"),
-])
 
-threading.Thread(target=keep_checking, args=(bot,), daemon=True).start()
-print("Bot is running. Press Ctrl+C to stop.")
-bot.infinity_polling()
+# This part only runs for "python bot.py", not when web.py uses this file.
+if __name__ == "__main__":
+    bot.set_my_commands(COMMANDS)
+    threading.Thread(target=keep_checking, args=(bot,), daemon=True).start()
+    print("Bot is running. Press Ctrl+C to stop.")
+    bot.infinity_polling()

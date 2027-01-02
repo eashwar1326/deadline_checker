@@ -1,6 +1,12 @@
 """Settings pytest uses for every test."""
 
+import os
+
 import pytest
+
+# Pretend keys, set before anything loads .env, so tests can't use the real bot.
+os.environ["TELEGRAM_BOT_TOKEN"] = "123456:pretend-token"
+os.environ["BOT_SECRET"] = "test-secret"
 
 
 @pytest.fixture(autouse=True)
