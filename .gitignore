@@ -7,3 +7,6 @@ __pycache__/
 
 # Secret keys, for later. Never commit these.
 .env
+
+# The bot's database. It holds people's Telegram chat IDs, so keep it private.
+bot.db

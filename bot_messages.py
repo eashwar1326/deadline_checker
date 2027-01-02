@@ -3,10 +3,9 @@
 from app import group_deadlines, load_data
 
 
-def week_message(week):
+def week_message(week, codes):
     """Return a message listing everything due in a teaching week."""
     data = load_data()
-    codes = [mod["code"] for mod in data["mods"]]
     weeks, undated, outside = group_deadlines(data, codes)
     info = weeks[week]
 

@@ -2,7 +2,11 @@ import os
 
 import telebot
 from dotenv import load_dotenv
+from telebot.types import InlineKeyboardButton, InlineKeyboardMarkup
+
+from app import load_data
 from bot_messages import week_message
+from bot_storage import get_mods, toggle_mod
 
 load_dotenv()
 bot = telebot.TeleBot(os.environ["TELEGRAM_BOT_TOKEN"])
@@ -10,17 +14,54 @@ bot = telebot.TeleBot(os.environ["TELEGRAM_BOT_TOKEN"])
 
 @bot.message_handler(commands=["start"])
 def start(message):
-    bot.reply_to(message, "Hi! I keep track of your deadlines.")
+    bot.reply_to(message, "Hi! I keep track of your deadlines. Pick your mods with /mods, then try /week 9")
+
+
+def mod_buttons(chat_id):
+    """Make one button per mod, with a tick on the ones this person picked."""
+    picked = get_mods(chat_id)
+    buttons = InlineKeyboardMarkup()
+    for mod in load_data()["mods"]:
+        tick = "✅ " if mod["code"] in picked else ""
+        label = f"{tick}{mod['code']} {mod['title']}"
+        buttons.add(InlineKeyboardButton(label, callback_data=mod["code"]))
+    return buttons
+
+
+@bot.message_handler(commands=["mods"])
+def mods(message):
+    chat_id = message.chat.id
+    bot.send_message(chat_id, "Tap your mods:", reply_markup=mod_buttons(chat_id))
+
+
+@bot.callback_query_handler(func=lambda call: True)
+def mod_tapped(call):
+    chat_id = call.message.chat.id
+    toggle_mod(chat_id, call.data)
+    bot.edit_message_reply_markup(
+        chat_id, call.message.message_id, reply_markup=mod_buttons(chat_id)
+    )
+    bot.answer_callback_query(call.id)
+
 
 @bot.message_handler(commands=["week"])
 def week(message):
     words = message.text.split()
     allowed = [str(number) for number in range(1, 14)]
+    codes = get_mods(message.chat.id)
 
-    if len(words) == 2 and words[1] in allowed:
-        bot.reply_to(message, week_message(int(words[1])))
+    if not codes:
+        bot.reply_to(message, "Pick your mods first: /mods")
+    elif len(words) == 2 and words[1] in allowed:
+        bot.reply_to(message, week_message(int(words[1]), codes))
     else:
         bot.reply_to(message, "Send a week from 1 to 13, like this: /week 9")
-        
+
+
+bot.set_my_commands([
+    telebot.types.BotCommand("mods", "Pick your mods"),
+    telebot.types.BotCommand("week", "See what's due, like /week 9"),
+])
+
 print("Bot is running. Press Ctrl+C to stop.")
 bot.infinity_polling()
